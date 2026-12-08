@@ -49,24 +49,52 @@
         }
         #live-svg-container svg {
             width: 100% !important;
-            max-width: calc(360px * var(--proj-scale));
+            max-width: calc(440px * var(--proj-scale));
             height: auto !important;
-            max-height: calc(270px * var(--proj-scale));
+            max-height: calc(310px * var(--proj-scale));
+            background: #ffffff;
+            border-radius: 0.75rem;
         }
         #live-svg-container img {
-            max-height: calc(280px * var(--proj-scale)) !important;
+            max-height: calc(310px * var(--proj-scale)) !important;
             width: auto !important;
             max-width: 100% !important;
+            image-rendering: -webkit-optimize-contrast;
+            background: #ffffff;
+            padding: 4px;
+            border-radius: 0.75rem;
+            border: 1px solid #cbd5e1;
         }
-        #live-svg-container table {
+        #live-svg-container table,
+        .math-bbt-table {
             font-size: calc(1.05rem * var(--proj-scale)) !important;
-            border-width: 2px !important;
+            border-collapse: collapse !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            box-shadow: 0 1px 4px rgba(15,23,42,0.08);
         }
         #live-svg-container table th,
-        #live-svg-container table td {
-            padding: 0.6rem 0.95rem !important;
-            border: 1.5px solid #64748b !important;
-            color: #0f172a !important;
+        #live-svg-container table td,
+        .math-bbt-table th,
+        .math-bbt-table td {
+            padding: 0.55rem 0.9rem !important;
+            border: 2px solid #334155 !important;
+            color: #090d16 !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            vertical-align: middle !important;
+        }
+        #live-svg-container table th,
+        .math-bbt-table th {
+            background-color: #eef2ff !important;
+            color: #1e1b4b !important;
+            font-weight: 800 !important;
+        }
+        .bbt-double-bar {
+            border-left: 4px double #0f172a !important;
+            border-right: 4px double #0f172a !important;
+            background-color: #fef2f2 !important;
+            color: #b91c1c !important;
         }
         #live-graph-canvas {
             width: min(100%, calc(380px * var(--proj-scale)));
@@ -887,35 +915,46 @@
         </div>
     </div>
 
-    <!-- MODAL NHẬP ĐỀ WORD (.DOCX) AI -->
+    <!-- MODAL NHẬP ĐỀ WORD (.DOCX) / PDF / ẢNH ĐỀ THI AI TOÀN DIỆN -->
     <div id="word-ai-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden">
             <div class="px-6 py-4 bg-gradient-to-r from-indigo-950 to-purple-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <i class="fa-solid fa-file-word text-blue-300 text-xl"></i>
-                    <h3 class="font-bold text-base sm:text-lg">AI Chuẩn hóa Đề thi Word (.docx)</h3>
+                    <h3 class="font-bold text-base sm:text-lg">AI Trích xuất Toàn bộ Đề thi (.DOCX, .PDF, Ảnh đề)</h3>
                 </div>
                 <button type="button" onclick="closeWordAiModal()" class="text-indigo-200 hover:text-white"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
-            <div class="p-5 space-y-4">
-                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3 text-xs text-indigo-950 leading-relaxed">
-                    Tự động giải nén file Word <b>.docx</b>, trích xuất công thức MathType/OMML, hình vẽ nhúng, bảng biểu và bảng biến thiên để AI chuẩn hóa về đề trắc nghiệm chuẩn MathPlickers.
+            <div class="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 text-xs text-indigo-950 leading-relaxed space-y-1">
+                    <div class="font-extrabold text-indigo-900"><i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i> Chế độ Trích xuất Đầy đủ 100% Câu hỏi & Hình vẽ:</div>
+                    <div>• Tự động chia nhỏ đề dài (20–50 câu) thành từng gói để AI trích xuất <b>đầy đủ từng câu</b>, không cắt bớt.</div>
+                    <div>• Giữ nguyên hình ảnh gốc sắc nét từ file Word (<code>word/media</code>), tự vẽ lại đồ thị hàm số & dựng <b>bảng biến thiên / bảng thống kê</b> chuẩn nét.</div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Gemini API Key</label>
+                        <input type="password" id="gemini-api-key-input" placeholder="Dán Gemini API Key (AIzaSy...)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Tùy chọn nhập vào Ngân hàng</label>
+                        <select id="word-ai-import-mode" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 bg-white">
+                            <option value="append">Thêm nối tiếp vào Ngân hàng hiện tại</option>
+                            <option value="replace">Thay thế toàn bộ bằng đề mới tải lên</option>
+                        </select>
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Gemini API Key (Lưu cục bộ trên trình duyệt của bạn)</label>
-                    <input type="password" id="gemini-api-key-input" placeholder="Dán Gemini API Key (AIzaSy...)..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2 text-sm font-mono">
+                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Chọn file đề thi (.docx, .pdf, hoặc ảnh .png / .jpg)</label>
+                    <input type="file" id="word-docx-file-input" accept=".docx,.pdf,.png,.jpg,.jpeg,.webp" class="w-full border-2 border-dashed border-purple-300 rounded-xl p-3 text-sm bg-purple-50/30 cursor-pointer">
                 </div>
-                <div>
-                    <label class="block text-xs font-extrabold uppercase text-slate-700 mb-1">Chọn file đề Word (.docx)</label>
-                    <input type="file" id="word-docx-file-input" accept=".docx" class="w-full border border-slate-300 rounded-xl p-2 text-sm bg-slate-50">
-                </div>
-                <div id="word-ai-status" class="hidden rounded-xl p-3 text-xs font-semibold bg-slate-100 text-slate-700"></div>
+                <div id="word-ai-status" class="hidden rounded-xl p-3.5 text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 leading-relaxed"></div>
             </div>
             <div class="px-6 py-3.5 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
                 <button type="button" onclick="closeWordAiModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-semibold">Đóng</button>
-                <button type="button" id="btn-run-word-ai" onclick="processWordDocxWithAI()" class="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow flex items-center gap-2">
+                <button type="button" id="btn-run-word-ai" onclick="processWordDocxWithAI()" class="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-sm font-bold shadow flex items-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
-                    <span>Phân tích & Nhập vào Ngân hàng</span>
+                    <span>Trích xuất Toàn bộ Đề thi</span>
                 </button>
             </div>
         </div>
@@ -1409,7 +1448,7 @@
          */
         function escapeHTML(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
         function escapeAttribute(value) { return escapeHTML(value); }
-        function safeHttpsUrl(value) { try { const u = new URL(value, location.href); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } }
+        function safeHttpsUrl(value) { const s = String(value || '').trim(); if (s.startsWith('data:image/')) return s; try { const u = new URL(s, location.href); return u.protocol === 'https:' ? u.href : ''; } catch { return ''; } }
         function sanitizeSVGMarkup(markup) {
             const doc = new DOMParser().parseFromString(String(markup), 'image/svg+xml');
             if (doc.querySelector('parsererror')) return '<p class="text-rose-600">Mã SVG không hợp lệ.</p>';
@@ -1421,11 +1460,16 @@
             return new XMLSerializer().serializeToString(doc.documentElement);
         }
         function renderMathTable(rows, enlarged = false) {
-            if (!Array.isArray(rows) || rows.length > 20 || rows.some(r => !Array.isArray(r) || r.length > 12)) {
+            if (!Array.isArray(rows) || rows.length === 0 || rows.length > 30 || rows.some(r => !Array.isArray(r) || r.length > 20)) {
                 return '<p class="text-rose-600">Bảng không hợp lệ.</p>';
             }
             const textCls = enlarged ? 'text-xl' : 'text-base sm:text-lg';
-            return `<div class="overflow-x-auto w-full"><table class="min-w-full border-collapse bg-white text-center ${textCls} font-semibold">${rows.map((r,i)=>`<tr>${r.map(c=>`<${i===0?'th':'td'} class="border-2 border-slate-500 px-4 py-2.5 ${i===0?'bg-indigo-50 font-extrabold text-indigo-950':''}">${escapeHTML(c)}</${i===0?'th':'td'}>`).join('')}</tr>`).join('')}</table></div>`;
+            return `<div class="overflow-x-auto w-full rounded-xl border-2 border-slate-400 bg-white shadow-sm"><table class="math-bbt-table min-w-full border-collapse bg-white text-center ${textCls}">${rows.map((r,i)=>`<tr>${r.map(c=>{
+                const cellStr = String(c ?? '').trim();
+                const isDoubleBar = cellStr === '||' || cellStr === '║';
+                const displayCell = isDoubleBar ? '║' : escapeHTML(cellStr);
+                return `<${i===0?'th':'td'} class="border-2 border-slate-400 px-3.5 py-2 ${i===0?'bg-indigo-50 font-extrabold text-indigo-950':''} ${isDoubleBar?'bbt-double-bar':''}">${displayCell}</${i===0?'th':'td'}>`;
+            }).join('')}</tr>`).join('')}</table></div>`;
         }
 
         function renderLiveClassroom() {
@@ -1979,6 +2023,11 @@
                             </div>
 
                             <div class="text-slate-900 font-medium text-sm sm:text-base mb-3 leading-relaxed">${escapeHTML(q.text)}</div>
+
+                            ${q.visualType === 'table' && Array.isArray(q.tableData) && q.tableData.length ? `<div class="mb-3 overflow-x-auto">${renderMathTable(q.tableData, false)}</div>` : ''}
+                            ${q.visualType === 'svg' && q.svgCode ? `<div class="mb-3 flex justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">${sanitizeSVGMarkup(q.svgCode)}</div>` : ''}
+                            ${q.visualType === 'image' && safeHttpsUrl(q.imageUrl) ? `<div class="mb-3 flex justify-center bg-slate-50 rounded-xl p-2 border border-slate-200"><img src="${escapeAttribute(safeHttpsUrl(q.imageUrl))}" class="max-h-44 w-auto object-contain rounded-lg"></div>` : ''}
+                            ${q.visualType === 'graph' && q.graphExpr ? `<div class="mb-3 text-xs font-mono bg-blue-50 text-blue-900 px-3 py-1.5 rounded-lg border border-blue-200"><i class="fa-solid fa-chart-line mr-1"></i>Đồ thị: y = ${escapeHTML(q.graphExpr)}</div>` : ''}
 
                             <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
                                 ${['A', 'B', 'C', 'D'].map(opt => {
@@ -3055,93 +3104,329 @@
             modal.classList.remove('flex');
         }
 
+        function parseWordDocumentXmlStructured(xmlText, relsMap) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xmlText, 'application/xml');
+            const body = doc.getElementsByTagName('w:body')[0];
+            if (!body) return xmlText.slice(0, 120000);
+
+            function extractNodeText(node) {
+                let out = '';
+                for (let i = 0; i < node.childNodes.length; i++) {
+                    const child = node.childNodes[i];
+                    const name = child.nodeName;
+                    if (name === 'w:t' || name === 'm:t') {
+                        out += child.textContent || '';
+                    } else if (name === 'w:tab') {
+                        out += '\t';
+                    } else if (name === 'w:br') {
+                        out += '\n';
+                    } else if (name === 'm:f') {
+                        const num = child.getElementsByTagName('m:num')[0];
+                        const den = child.getElementsByTagName('m:den')[0];
+                        out += `\\frac{${num ? extractNodeText(num) : ''}}{${den ? extractNodeText(den) : ''}}`;
+                    } else if (name === 'm:sSup') {
+                        const e = child.getElementsByTagName('m:e')[0];
+                        const sup = child.getElementsByTagName('m:sup')[0];
+                        out += `{${e ? extractNodeText(e) : ''}}^{${sup ? extractNodeText(sup) : ''}}`;
+                    } else if (name === 'm:sSub') {
+                        const e = child.getElementsByTagName('m:e')[0];
+                        const sub = child.getElementsByTagName('m:sub')[0];
+                        out += `{${e ? extractNodeText(e) : ''}}_{${sub ? extractNodeText(sub) : ''}}`;
+                    } else if (name === 'm:rad') {
+                        const deg = child.getElementsByTagName('m:deg')[0];
+                        const e = child.getElementsByTagName('m:e')[0];
+                        const degTxt = deg ? extractNodeText(deg).trim() : '';
+                        out += degTxt ? `\\sqrt[${degTxt}]{${e ? extractNodeText(e) : ''}}` : `\\sqrt{${e ? extractNodeText(e) : ''}}`;
+                    } else if (name === 'a:blip') {
+                        const embedId = child.getAttribute('r:embed');
+                        if (embedId && relsMap[embedId]) {
+                            out += ` [HINH_ANH: ${relsMap[embedId]}] `;
+                        }
+                    } else if (name === 'v:imagedata') {
+                        const rid = child.getAttribute('r:id');
+                        if (rid && relsMap[rid]) {
+                            out += ` [HINH_ANH: ${relsMap[rid]}] `;
+                        }
+                    } else {
+                        out += extractNodeText(child);
+                    }
+                }
+                return out;
+            }
+
+            const blocks = [];
+            for (let i = 0; i < body.childNodes.length; i++) {
+                const el = body.childNodes[i];
+                if (el.nodeName === 'w:p') {
+                    const txt = extractNodeText(el).trim();
+                    if (txt) blocks.push(txt);
+                } else if (el.nodeName === 'w:tbl') {
+                    const rows = [];
+                    const trList = el.getElementsByTagName('w:tr');
+                    for (let r = 0; r < trList.length; r++) {
+                        const cells = [];
+                        const tcList = trList[r].getElementsByTagName('w:tc');
+                        for (let c = 0; c < tcList.length; c++) {
+                            cells.push(extractNodeText(tcList[c]).replace(/\s+/g, ' ').trim());
+                        }
+                        rows.push(cells);
+                    }
+                    blocks.push(`[BANG_SO_LIEU_JSON: ${JSON.stringify(rows)}]`);
+                }
+            }
+            return blocks.join('\n');
+        }
+
+        function splitExamTextIntoChunks(fullText, maxCharsPerChunk = 14000) {
+            const lines = fullText.split('\n');
+            const chunks = [];
+            let current = [];
+            let currentLen = 0;
+            const qStartRegex = /^(Câu|Bài|Question)\s*\d+[\.:\)]/i;
+
+            for (const line of lines) {
+                if (qStartRegex.test(line.trim()) && currentLen >= maxCharsPerChunk) {
+                    chunks.push(current.join('\n'));
+                    current = [];
+                    currentLen = 0;
+                }
+                current.push(line);
+                currentLen += line.length + 1;
+            }
+            if (current.length > 0) chunks.push(current.join('\n'));
+            return chunks;
+        }
+
         async function processWordDocxWithAI() {
             const apiKey = document.getElementById('gemini-api-key-input').value.trim();
             const fileInput = document.getElementById('word-docx-file-input');
+            const importMode = document.getElementById('word-ai-import-mode')?.value || 'append';
             const statusBox = document.getElementById('word-ai-status');
             const runBtn = document.getElementById('btn-run-word-ai');
 
             if (!apiKey) { showToast('Vui lòng nhập Gemini API Key!', 'error'); return; }
-            if (!fileInput.files || fileInput.files.length === 0) { showToast('Vui lòng chọn file đề Word (.docx)!', 'error'); return; }
-            if (typeof JSZip === 'undefined') { showToast('Chưa tải được thư viện JSZip!', 'error'); return; }
+            if (!fileInput.files || fileInput.files.length === 0) { showToast('Vui lòng chọn file đề thi!', 'error'); return; }
 
             localStorage.setItem('mathplickers_gemini_key', apiKey);
             const file = fileInput.files[0];
+            const lowerName = file.name.toLowerCase();
 
             runBtn.disabled = true;
             statusBox.classList.remove('hidden');
-            statusBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5 text-purple-600"></i> Đang giải nén .docx, trích xuất công thức OMML, bảng biến thiên & hình vẽ...';
+            statusBox.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1.5 text-purple-600"></i> Đang đọc cấu trúc file đề, trích xuất công thức, hình ảnh, đồ thị và bảng biến thiên...';
+
+            const systemPrompt = `Bạn là chuyên gia số hóa đề thi Toán học chất lượng cao cho phần mềm MathPlickers.
+NHIỆM VỤ BẮT BUỘC:
+1. Trích xuất ĐẦY ĐỦ 100% TẤT CẢ các câu hỏi trắc nghiệm có trong tài liệu được cung cấp, KHÔNG ĐƯỢC BỎ SÓT BẤT KỲ CÂU NÀO.
+2. Tất cả công thức Toán học (phân số, căn thức, lũy thừa, tích phân, giới hạn, logarit, lượng giác, vectơ, tập hợp...) phải đặt chuẩn LaTeX trong cặp dấu $...$ (ví dụ: $\frac{2x+1}{x-1}$, $\sqrt{x^2+1}$, $\int_0^1 f(x)\,dx$).
+3. Xử lý hình minh họa, đồ thị, bảng biến thiên, bảng thống kê (chọn visualType phù hợp nhất cho từng câu):
+   - Nếu câu hỏi có thẻ [HINH_ANH: IMG_TAG_X] đi kèm (hình đồ thị, hình học không gian, hình vẽ từ đề): đặt "visualType": "image", "imageUrl": "IMG_TAG_X", và ghi chú thích rõ vào "visualCaption".
+   - Nếu câu hỏi mô tả hàm số tường minh có đồ thị dễ vẽ (ví dụ $y = x^3 - 3x + 1$, $y = \frac{2x-1}{x+1}$) mà chưa có ảnh đính kèm: có thể đặt "visualType": "graph" và "graphExpr" theo cú pháp JavaScript (ví dụ "x**3 - 3*x + 1").
+   - Nếu câu hỏi có Bảng biến thiên, Bảng xét dấu, Bảng giá trị hoặc Bảng thống kê số liệu ([BANG_SO_LIEU_JSON: ...]): đặt "visualType": "table" và điền mảng 2 chiều chuẩn vào "tableData" (ví dụ: [["x", "-∞", "-1", "1", "+∞"], ["y'", "+", "0", "-", "0", "+"], ["y", "-∞", "3", "-1", "+∞"]]). Dùng ký hiệu "||" cho điểm không xác định hai gạch dọc.
+   - Nếu câu hỏi hình học phẳng/không gian cần hình minh họa mà không có ảnh gốc: tự tạo mã SVG rõ nét nền trắng, nét đậm (#0f172a, stroke-width="2.2") vào "svgCode" và đặt "visualType": "svg".
+4. Nếu đề có đáp án gạch chân/bôi đỏ/đáp án cuối bài thì điền đúng vào "correct" ("A"|"B"|"C"|"D"), nếu chưa đánh dấu sẵn thì tự giải chính xác để chọn "correct" và viết lời giải ngắn gọn súc tích vào "explanation".
+
+Trả về DUY NHẤT một mảng JSON hợp lệ (không giải thích thừa), mỗi phần tử có cấu trúc:
+{
+  "topic": "Giải tích | Đại số | Hình học phẳng | Hình học không gian",
+  "text": "Nội dung câu hỏi...",
+  "options": { "A": "...", "B": "...", "C": "...", "D": "..." },
+  "correct": "A",
+  "explanation": "Lời giải chi tiết...",
+  "visualType": "none | image | graph | table | svg",
+  "imageUrl": "",
+  "graphExpr": "",
+  "tableData": [],
+  "svgCode": "",
+  "visualCaption": ""
+}`;
 
             try {
-                const arrayBuffer = await file.arrayBuffer();
-                const zip = await JSZip.loadAsync(arrayBuffer);
-                const docXmlFile = zip.file('word/document.xml');
-                if (!docXmlFile) throw new Error('File .docx không hợp lệ');
-                const docXml = await docXmlFile.async('text');
+                let allExtractedQuestions = [];
 
-                const mediaImages = [];
-                const mediaKeys = Object.keys(zip.files).filter(k => k.startsWith('word/media/') && !zip.files[k].dir);
-                for (let i = 0; i < Math.min(mediaKeys.length, 15); i++) {
-                    const key = mediaKeys[i];
-                    const ext = key.split('.').pop().toLowerCase();
-                    const mime = ext === 'png' ? 'image/png' : (ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : null);
-                    if (mime) {
-                        const base64Data = await zip.file(key).async('base64');
-                        mediaImages.push({ name: key.split('/').pop(), mimeType: mime, base64: base64Data, dataUrl: `data:${mime};base64,${base64Data}` });
+                if (lowerName.endsWith('.docx')) {
+                    if (typeof JSZip === 'undefined') throw new Error('Chưa tải được thư viện JSZip!');
+                    const arrayBuffer = await file.arrayBuffer();
+                    const zip = await JSZip.loadAsync(arrayBuffer);
+                    const docXmlFile = zip.file('word/document.xml');
+                    if (!docXmlFile) throw new Error('File .docx không hợp lệ (không tìm thấy word/document.xml)');
+                    const docXml = await docXmlFile.async('text');
+
+                    // Đọc file liên kết rId -> đường dẫn ảnh trong word/_rels/document.xml.rels
+                    const relsMap = {};
+                    const relsFile = zip.file('word/_rels/document.xml.rels');
+                    if (relsFile) {
+                        const relsXml = await relsFile.async('text');
+                        const relDoc = new DOMParser().parseFromString(relsXml, 'application/xml');
+                        const relNodes = relDoc.getElementsByTagName('Relationship');
+                        for (let i = 0; i < relNodes.length; i++) {
+                            const id = relNodes[i].getAttribute('Id');
+                            const target = relNodes[i].getAttribute('Target') || '';
+                            if (target.includes('media/')) {
+                                const fileName = target.split('/').pop();
+                                relsMap[id] = fileName;
+                            }
+                        }
                     }
+
+                    // Nạp toàn bộ ảnh nhúng trong word/media/ (tối đa 50 ảnh)
+                    const mediaByFileName = {};
+                    const mediaList = [];
+                    const mediaKeys = Object.keys(zip.files).filter(k => k.startsWith('word/media/') && !zip.files[k].dir);
+                    for (let i = 0; i < Math.min(mediaKeys.length, 50); i++) {
+                        const key = mediaKeys[i];
+                        const fileName = key.split('/').pop();
+                        const ext = fileName.split('.').pop().toLowerCase();
+                        const mimeMap = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' };
+                        const mime = mimeMap[ext];
+                        if (mime) {
+                            const base64Data = await zip.file(key).async('base64');
+                            const tag = `IMG_TAG_${i}`;
+                            const imgObj = { tag, fileName, mimeType: mime, base64: base64Data, dataUrl: `data:${mime};base64,${base64Data}` };
+                            mediaByFileName[fileName] = imgObj;
+                            mediaList.push(imgObj);
+                        }
+                    }
+
+                    // Thay rId -> IMG_TAG_i trong relsMap
+                    const relIdToTag = {};
+                    Object.entries(relsMap).forEach(([rid, fname]) => {
+                        if (mediaByFileName[fname]) relIdToTag[rid] = mediaByFileName[fname].tag;
+                    });
+
+                    const structuredText = parseWordDocumentXmlStructured(docXml, relIdToTag);
+                    const chunks = splitExamTextIntoChunks(structuredText, 13500);
+
+                    for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+                        const chunkText = chunks[cIdx];
+                        statusBox.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles fa-bounce mr-1.5 text-purple-600"></i> Đang AI xử lý gói <b>${cIdx + 1}/${chunks.length}</b> (Đã trích xuất ${allExtractedQuestions.length} câu hỏi)...`;
+
+                        const parts = [{ text: `${systemPrompt}\n\nPHẦN NỘI DUNG ĐỀ THI (${cIdx + 1}/${chunks.length}):\n${chunkText}` }];
+                        // Chỉ đính kèm các ảnh xuất hiện trong gói câu hỏi này để tiết kiệm token và tăng độ chính xác
+                        mediaList.forEach(img => {
+                            if (chunkText.includes(img.tag)) {
+                                parts.push({ text: `Ảnh đính kèm ${img.tag} (gốc: ${img.fileName}):` });
+                                parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } });
+                            }
+                        });
+
+                        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                contents: [{ parts }],
+                                generationConfig: { temperature: 0.1, maxOutputTokens: 65536, responseMimeType: 'application/json' }
+                            })
+                        });
+
+                        if (!response.ok) {
+                            const errText = await response.text();
+                            throw new Error(`Gemini API lỗi (${response.status}): ${errText.slice(0, 160)}`);
+                        }
+                        const resultJson = await response.json();
+                        const rawOutput = resultJson?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                        const cleanedJson = rawOutput.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                        const parsedBatch = JSON.parse(cleanedJson);
+
+                        if (Array.isArray(parsedBatch)) {
+                            parsedBatch.forEach(item => {
+                                let resolvedImgUrl = item.imageUrl || '';
+                                let resolvedSvg = item.svgCode || '';
+                                mediaList.forEach(img => {
+                                    if (resolvedImgUrl === img.tag || resolvedImgUrl.includes(img.tag)) {
+                                        resolvedImgUrl = img.dataUrl;
+                                    }
+                                    if (resolvedSvg.includes(img.tag)) {
+                                        resolvedSvg = resolvedSvg.replaceAll(img.tag, img.dataUrl);
+                                    }
+                                });
+                                item.imageUrl = resolvedImgUrl;
+                                item.svgCode = resolvedSvg;
+                                allExtractedQuestions.push(item);
+                            });
+                        }
+                    }
+                } else {
+                    // Hỗ trợ trực tiếp file PDF hoặc Ảnh chụp đề thi (.png, .jpg, .webp)
+                    const base64File = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                    const mimeType = file.type || (lowerName.endsWith('.pdf') ? 'application/pdf' : 'image/png');
+                    statusBox.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles fa-bounce mr-1.5 text-purple-600"></i> AI đang đọc trực tiếp toàn bộ file ${escapeHTML(file.name)}...`;
+
+                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            contents: [{
+                                parts: [
+                                    { text: systemPrompt },
+                                    { inline_data: { mime_type: mimeType, data: base64File } }
+                                ]
+                            }],
+                            generationConfig: { temperature: 0.1, maxOutputTokens: 65536, responseMimeType: 'application/json' }
+                        })
+                    });
+
+                    if (!response.ok) throw new Error(`Gemini API lỗi (${response.status})`);
+                    const resultJson = await response.json();
+                    const rawOutput = resultJson?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+                    const cleanedJson = rawOutput.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+                    const parsedBatch = JSON.parse(cleanedJson);
+                    if (Array.isArray(parsedBatch)) allExtractedQuestions = parsedBatch;
                 }
 
-                statusBox.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles fa-bounce mr-1.5 text-purple-600"></i> Đang gửi nội dung đề & ${mediaImages.length} hình vẽ cho AI chuẩn hóa...`;
+                if (allExtractedQuestions.length === 0) {
+                    throw new Error('Không trích xuất được câu hỏi nào từ file. Hãy kiểm tra lại nội dung file đề!');
+                }
 
-                const systemPrompt = `Bạn là chuyên gia số hóa đề thi Toán học sang chuẩn JSON cho phần mềm MathPlickers.
-Trả về DUY NHẤT một mảng JSON hợp lệ, mỗi phần tử gồm:
-{"topic":"Giải tích | Đại số | Hình học phẳng | Hình học không gian","text":"...","options":{"A":"...","B":"...","C":"...","D":"..."},"correct":"A","explanation":"...","visualType":"none | svg","svgCode":"","visualCaption":""}`;
+                const normalizedNewQuestions = allExtractedQuestions.map((item, idx) => {
+                    let vType = item.visualType || 'none';
+                    if (vType === 'image' && !safeHttpsUrl(item.imageUrl)) vType = item.svgCode ? 'svg' : 'none';
+                    if (vType === 'table' && (!Array.isArray(item.tableData) || item.tableData.length === 0)) vType = 'none';
+                    if (vType === 'svg' && !item.svgCode) vType = 'none';
+                    if (vType === 'graph' && !item.graphExpr) vType = 'none';
 
-                const parts = [{ text: `${systemPrompt}\n\nNỘI DUNG XML TRÍCH TỪ FILE WORD:\n${docXml.slice(0, 120000)}` }];
-                mediaImages.forEach((img, idx) => {
-                    parts.push({ text: `Hình ảnh đính kèm IMG_INDEX_${idx} (${img.name}):` });
-                    parts.push({ inline_data: { mime_type: img.mimeType, data: img.base64 } });
-                });
-
-                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.6-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        contents: [{ parts }],
-                        generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
-                    })
-                });
-
-                if (!response.ok) throw new Error(`Gemini API lỗi (${response.status})`);
-                const resultJson = await response.json();
-                const rawOutput = resultJson?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
-                const cleanedJson = rawOutput.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
-                const parsedQuestions = JSON.parse(cleanedJson);
-
-                if (!Array.isArray(parsedQuestions) || parsedQuestions.length === 0) throw new Error('Không trích xuất được câu hỏi từ file Word.');
-
-                parsedQuestions.forEach((item, idx) => {
-                    let svgHtml = item.svgCode || '';
-                    mediaImages.forEach((img, imgIdx) => { svgHtml = svgHtml.replaceAll(`IMG_INDEX_${imgIdx}`, img.dataUrl); });
-                    questions.push(sanitizeQuestionObject({
-                        id: `q_docx_${Date.now()}_${idx}`,
+                    return sanitizeQuestionObject({
+                        id: `q_ai_${Date.now()}_${idx}`,
                         topic: item.topic || 'Giải tích',
                         text: item.text || '',
-                        options: { A: item.options?.A || '', B: item.options?.B || '', C: item.options?.C || '', D: item.options?.D || '' },
+                        options: {
+                            A: item.options?.A || '',
+                            B: item.options?.B || '',
+                            C: item.options?.C || '',
+                            D: item.options?.D || ''
+                        },
                         correct: ['A', 'B', 'C', 'D'].includes(item.correct) ? item.correct : 'A',
                         explanation: item.explanation || '',
-                        visualType: svgHtml ? 'svg' : 'none',
-                        graphExpr: '',
-                        svgCode: svgHtml,
+                        visualType: vType,
+                        imageUrl: item.imageUrl || '',
+                        graphExpr: item.graphExpr || '',
+                        tableData: Array.isArray(item.tableData) ? item.tableData : [],
+                        svgCode: item.svgCode || '',
                         visualCaption: item.visualCaption || ''
-                    }));
+                    });
                 });
+
+                if (importMode === 'replace') {
+                    questions = normalizedNewQuestions;
+                    currentLiveIndex = 0;
+                    isAnswerRevealed = false;
+                } else {
+                    questions.push(...normalizedNewQuestions);
+                }
 
                 saveAppState();
                 renderQuestionBank();
+                renderLiveClassroom();
                 closeWordAiModal();
-                showToast(`AI đã chuẩn hóa & nhập thành công ${parsedQuestions.length} câu hỏi từ file Word!`, 'success');
+                showToast(`Đã trích xuất đầy đủ ${normalizedNewQuestions.length} câu hỏi kèm hình ảnh, đồ thị & bảng biểu!`, 'success');
             } catch (err) {
+                console.error(err);
                 statusBox.innerHTML = `<span class="text-rose-600"><i class="fa-solid fa-circle-exclamation mr-1"></i> ${escapeHTML(err.message)}</span>`;
             } finally {
                 runBtn.disabled = false;
