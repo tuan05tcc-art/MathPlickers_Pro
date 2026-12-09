@@ -247,6 +247,9 @@
                     </div>
 
                     <div class="flex items-center gap-2 flex-wrap">
+                        <button onclick="openQuickImageModalForCurrentLive()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 text-amber-800 border border-amber-300 text-xs sm:text-sm font-bold hover:bg-amber-100 transition" title="Chèn hình ảnh bổ sung hoặc thay thế hình minh họa cho câu đang chiếu">
+                            <i class="fa-solid fa-image"></i> <span class="hidden sm:inline">Chèn/Thay ảnh</span>
+                        </button>
                         <button onclick="toggleShowGraphInLive()" id="btn-toggle-visual" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 text-xs sm:text-sm font-bold hover:bg-indigo-100 transition">
                             <i class="fa-solid fa-chart-line"></i> <span>Ẩn/Hiện Hình</span>
                         </button>
@@ -278,9 +281,14 @@
                             <div id="live-question-text"></div>
                             
                             <div id="live-visual-container" onclick="openVisualZoom()" title="Bấm vào hình/bảng để phóng to toàn màn hình" class="hidden cursor-zoom-in flex flex-col items-center justify-center bg-slate-50 hover:bg-blue-50/40 rounded-2xl border-2 border-slate-300 p-4 transition relative group">
-                                <span class="absolute top-2.5 right-2.5 bg-slate-900/75 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg opacity-80 group-hover:opacity-100">
-                                    <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Bấm phóng to
-                                </span>
+                                <div onclick="event.stopPropagation()" class="absolute top-2.5 right-2.5 flex items-center gap-1.5 z-10">
+                                    <button type="button" onclick="openQuickImageModalForCurrentLive()" class="bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg shadow opacity-90 group-hover:opacity-100 transition" title="Chèn hoặc thay thế hình ảnh minh họa cho câu này">
+                                        <i class="fa-solid fa-image mr-1"></i>Thay/Chèn ảnh
+                                    </button>
+                                    <button type="button" onclick="openVisualZoom()" class="bg-slate-900/80 hover:bg-slate-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg opacity-85 group-hover:opacity-100 transition">
+                                        <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Phóng to
+                                    </button>
+                                </div>
                                 <canvas id="live-graph-canvas" class="hidden max-w-full rounded-xl bg-white border border-slate-300 shadow-sm"></canvas>
                                 <div id="live-svg-container" class="hidden w-full flex justify-center items-center"></div>
                                 <span id="live-visual-caption" class="text-sm text-slate-700 mt-2.5 font-bold"></span>
@@ -1051,6 +1059,55 @@
         </div>
     </div>
 
+    <!-- MODAL CHÈN / THAY THẾ HÌNH ẢNH MINH HỌA NHANH -->
+    <div id="quick-image-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden">
+            <div class="px-5 py-4 bg-indigo-950 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-image text-amber-400 text-lg"></i>
+                    <h3 class="font-bold text-base sm:text-lg">Chèn hoặc Thay thế Hình ảnh Minh họa</h3>
+                </div>
+                <button type="button" onclick="closeQuickImageModal()" class="text-indigo-300 hover:text-white p-1"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="quick-img-qid">
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                    <span><i class="fa-solid fa-paste text-amber-600 mr-1"></i> Tải file ảnh từ máy, nhập link HTTPS, hoặc nhấn <b>Ctrl+V</b> để dán ảnh trực tiếp!</span>
+                    <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-sm flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span>Chọn ảnh từ máy</span>
+                        <input type="file" id="quick-img-file-input" accept="image/*" class="hidden" onchange="handleQuickImageFileUpload(event)">
+                    </label>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase text-slate-600 mb-1">Chế độ chèn hình minh họa</label>
+                    <select id="quick-img-mode" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold text-slate-800 bg-white">
+                        <option value="replace">Thay thế hình/bảng minh họa hiện tại bằng ảnh này</option>
+                        <option value="append">Bổ sung ảnh minh họa đi kèm (giữ nguyên bảng/đồ thị đang có)</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Đường dẫn ảnh / Dữ liệu ảnh</label>
+                        <input type="text" id="quick-img-url-input" oninput="updateQuickImagePreview()" placeholder="https://... hoặc Ctrl+V dán ảnh" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Chú thích hình minh họa</label>
+                        <input type="text" id="quick-img-caption-input" placeholder="Ví dụ: Hình vẽ minh họa bài toán" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div id="quick-img-preview-box" class="hidden flex flex-col items-center bg-slate-50 border border-slate-200 rounded-xl p-3">
+                    <img id="quick-img-preview-el" src="" alt="Xem trước ảnh" class="max-h-52 w-auto object-contain rounded-lg bg-white border border-slate-200">
+                    <button type="button" onclick="clearQuickImageModalInput()" class="mt-2 text-xs text-rose-600 font-bold hover:underline"><i class="fa-solid fa-trash-can mr-1"></i>Gỡ ảnh khỏi câu hỏi này</button>
+                </div>
+            </div>
+            <div class="px-5 py-3.5 bg-slate-100 border-t border-slate-200 flex justify-end gap-2">
+                <button type="button" onclick="closeQuickImageModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-300 text-sm font-semibold">Hủy</button>
+                <button type="button" onclick="saveQuickImageModal()" class="px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow">Lưu hình minh họa</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         /**
          * 1. DỮ LIỆU MẪU CHUẨN SƯ PHẠM TOÁN HỌC
@@ -1211,6 +1268,13 @@
                     body.innerHTML = `<img src="${escapeAttribute(safeUrl)}" class="max-h-[72vh] w-auto rounded-2xl object-contain">`;
                 }
                 cap.textContent = q.visualCaption || '';
+            }
+            if (q.extraImageUrl && safeHttpsUrl(q.extraImageUrl)) {
+                const extraWrap = document.createElement('div');
+                extraWrap.className = 'mt-4 flex flex-col items-center';
+                extraWrap.innerHTML = `<img src="${escapeAttribute(safeHttpsUrl(q.extraImageUrl))}" class="max-h-[60vh] w-auto rounded-2xl object-contain border border-slate-200">`;
+                body.classList.add('flex-col');
+                body.appendChild(extraWrap);
             }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -1610,22 +1674,35 @@
             }));
             return new XMLSerializer().serializeToString(doc.documentElement);
         }
-        function normalizeBbtCell(raw) {
+        function normalizeBbtCell(raw, rowType = 'generic') {
             let s = sanitizeBrokenLatex(String(raw ?? '').trim());
             if (s === '||' || s === '║') return { type: 'double', html: '║' };
-            if (['↗', 'up', '/^', '↑', 'tang', 'tăng'].includes(s.toLowerCase())) {
-                return {
-                    type: 'arrow-up',
-                    html: `<span class="inline-flex items-center justify-center text-blue-700 font-black text-2xl sm:text-3xl leading-none select-none" title="Đồng biến">↗</span>`
-                };
-            }
-            if (['↘', 'down', '\\v', '↓', 'giam', 'giảm'].includes(s.toLowerCase())) {
+
+            const isArrowToken = ['↗', '↘', 'up', 'down', '/^', '\\v', '↑', '↓', 'tang', 'tăng', 'giam', 'giảm'].includes(s.toLowerCase());
+            if (rowType === 'sign') {
+                // Bảng xét dấu / hàng đạo hàm: TUYỆT ĐỐI không hiển thị mũi tên, chỉ hiển thị dấu (+, −), 0 hoặc ║
+                if (['↗', 'up', '/^', '↑', 'tang', 'tăng'].includes(s.toLowerCase())) s = '+';
+                else if (['↘', 'down', '\\v', '↓', 'giam', 'giảm'].includes(s.toLowerCase())) s = '−';
+                if (s === '-') s = '−';
+                if (s === '+' || s === '−') {
+                    return {
+                        type: 'sign',
+                        html: `<span class="inline-flex items-center justify-center font-black text-xl sm:text-2xl ${s === '+' ? 'text-blue-700' : 'text-rose-600'}">${s}</span>`
+                    };
+                }
+            } else if (isArrowToken) {
+                if (['↗', 'up', '/^', '↑', 'tang', 'tăng'].includes(s.toLowerCase())) {
+                    return {
+                        type: 'arrow-up',
+                        html: `<span class="inline-flex items-center justify-center text-blue-700 font-black text-2xl sm:text-3xl leading-none select-none" title="Đồng biến">↗</span>`
+                    };
+                }
                 return {
                     type: 'arrow-down',
                     html: `<span class="inline-flex items-center justify-center text-rose-600 font-black text-2xl sm:text-3xl leading-none select-none" title="Nghịch biến">↘</span>`
                 };
             }
-            // Chuẩn hóa ký hiệu vô cực trong bảng biến thiên
+
             s = s.replace(/(?<!\\)infty\b/g, '\\infty');
             if (/\\(infty|frac|sqrt|pi|alpha|beta|lim|to)/.test(s) && !s.includes('$')) {
                 s = `$${s}$`;
@@ -1633,59 +1710,135 @@
             return { type: 'text', html: escapeHTML(s) };
         }
 
+        function classifyMathTableRow(row, rowIdx, totalRows) {
+            const label = String(row?.[0] || '').replace(/\$/g, '').trim().toLowerCase();
+            if (rowIdx === 0 || /^x$/.test(label)) return 'x';
+            if (label.includes("'") || label.includes('′') || label.includes('dấu') || label.includes('dau') || /^y'$|^f'|^g'|^h'/.test(label)) {
+                return 'sign';
+            }
+            if (rowIdx === totalRows - 1 && /^(y|f\(x\)|g\(x\)|h\(x\))$/.test(label)) {
+                return 'variation';
+            }
+            return 'generic';
+        }
+
         function ensureVariationArrowsInTable(rows) {
             if (!Array.isArray(rows) || rows.length < 2) return rows;
-            const cloned = rows.map(r => Array.isArray(r) ? [...r] : []);
-            // Kiểm tra hàng cuối (thường là hàng y / f(x)) có biểu hiện bảng biến thiên nhưng thiếu mũi tên ↗/↘
-            const lastIdx = cloned.length - 1;
-            const lastRow = cloned[lastIdx];
-            const firstCell = String(lastRow[0] || '').toLowerCase();
-            const looksLikeBbt = /^(y|f\(x\)|g\(x\)|h\(x\))$/.test(firstCell.replace(/\$/g, '').trim()) ||
-                                 cloned.some(r => String(r[0] || '').includes("'"));
-            const hasArrow = lastRow.some(c => ['↗', '↘', 'up', 'down'].includes(String(c || '').trim().toLowerCase()));
-            const signRow = cloned.find(r => String(r[0] || '').includes("'"));
+            const cloned = rows.map(r => Array.isArray(r) ? [...r.map(c => String(c ?? '').trim())] : []);
+            const maxCols = Math.max(...cloned.map(r => r.length));
+            cloned.forEach(r => { while (r.length < maxCols) r.push(''); });
 
-            if (looksLikeBbt && !hasArrow && lastRow.length >= 3) {
-                const rebuilt = [lastRow[0]];
-                for (let c = 1; c < lastRow.length; c++) {
-                    const val = String(lastRow[c] ?? '').trim();
-                    rebuilt.push(val);
-                    if (c < lastRow.length - 1) {
-                        const nextVal = String(lastRow[c + 1] ?? '').trim();
-                        if (val === '||' || val === '║' || nextVal === '||' || nextVal === '║') continue;
-                        // Suy luận chiều mũi tên từ dấu đạo hàm hoặc giá trị số
-                        let arrow = '↗';
-                        if (signRow && signRow[c]) {
-                            const sgn = String(signRow[c]).trim();
-                            if (sgn.includes('-') || sgn.includes('−')) arrow = '↘';
-                            else if (sgn.includes('+')) arrow = '↗';
-                        } else {
-                            const numA = val.includes('-∞') || val.includes('-\infty') ? -1e9 : (val.includes('+∞') || val.includes('+\infty') ? 1e9 : parseFloat(val));
-                            const numB = nextVal.includes('-∞') || nextVal.includes('-\infty') ? -1e9 : (nextVal.includes('+∞') || nextVal.includes('+\infty') ? 1e9 : parseFloat(nextVal));
-                            if (!isNaN(numA) && !isNaN(numB) && numA > numB) arrow = '↘';
+            // 1. Loại bỏ mọi mũi tên bị đặt nhầm vào hàng x hoặc hàng xét dấu đạo hàm (y', f'(x), Bảng xét dấu)
+            for (let r = 0; r < cloned.length; r++) {
+                const rType = classifyMathTableRow(cloned[r], r, cloned.length);
+                if (rType === 'sign' || rType === 'x') {
+                    for (let c = 1; c < cloned[r].length; c++) {
+                        const low = cloned[r][c].toLowerCase();
+                        if (['↗', 'up', '/^', '↑', 'tang', 'tăng'].includes(low)) {
+                            cloned[r][c] = rType === 'sign' ? '+' : '';
+                        } else if (['↘', 'down', '\\v', '↓', 'giam', 'giảm'].includes(low)) {
+                            cloned[r][c] = rType === 'sign' ? '-' : '';
                         }
-                        rebuilt.push(arrow);
-                    }
-                }
-                cloned[lastIdx] = rebuilt;
-                // Đồng bộ số cột các hàng trên nếu cần
-                const targetCols = rebuilt.length;
-                for (let r = 0; r < lastIdx; r++) {
-                    if (cloned[r].length < targetCols && cloned[r].length >= 3) {
-                        const rowRebuilt = [cloned[r][0]];
-                        for (let c = 1; c < cloned[r].length; c++) {
-                            rowRebuilt.push(cloned[r][c]);
-                            if (c < cloned[r].length - 1) {
-                                const cur = String(cloned[r][c] ?? '').trim();
-                                const nxt = String(cloned[r][c + 1] ?? '').trim();
-                                if (cur === '||' || cur === '║' || nxt === '||' || nxt === '║') continue;
-                                rowRebuilt.push(r === 0 ? '' : (cur === '+' || cur === '-' || cur === '−' ? cur : ''));
-                            }
-                        }
-                        cloned[r] = rowRebuilt;
                     }
                 }
             }
+
+            // 2. Chuẩn hóa căn thẳng cột giữa hàng x (mốc -∞, x1, x2, +∞) và hàng xét dấu (0, || tại mốc; +, - ở khoảng giữa)
+            const xRowIdx = cloned.findIndex((r, idx) => classifyMathTableRow(r, idx, cloned.length) === 'x');
+            const signRowIdx = cloned.findIndex((r, idx) => classifyMathTableRow(r, idx, cloned.length) === 'sign');
+            const lastIdx = cloned.length - 1;
+            const lastRowType = classifyMathTableRow(cloned[lastIdx], lastIdx, cloned.length);
+
+            if (xRowIdx !== -1 && signRowIdx !== -1) {
+                const xVals = cloned[xRowIdx].slice(1).filter(v => v !== '');
+                const sVals = cloned[signRowIdx].slice(1).filter(v => v !== '');
+                const hasZerosOrBars = sVals.some(v => v === '0' || v === '||' || v === '║');
+                const signsOnly = sVals.filter(v => ['+', '-', '−'].includes(v));
+
+                // Trường hợp A: Bảng bị nén cột (x có n mốc, hàng dấu chỉ có n-1 dấu +, - mà không có cột xen kẽ)
+                if (!hasZerosOrBars && xVals.length >= 3 && sVals.length === xVals.length - 1) {
+                    const newX = [cloned[xRowIdx][0]];
+                    const newS = [cloned[signRowIdx][0]];
+                    for (let i = 0; i < xVals.length; i++) {
+                        newX.push(xVals[i]);
+                        newS.push((i === 0 || i === xVals.length - 1) ? '' : '0');
+                        if (i < sVals.length) {
+                            newX.push('');
+                            newS.push(sVals[i]);
+                        }
+                    }
+                    cloned[xRowIdx] = newX;
+                    cloned[signRowIdx] = newS;
+                    if (lastIdx > signRowIdx && lastRowType === 'variation') {
+                        const yVals = cloned[lastIdx].slice(1).filter(v => v !== '');
+                        if (yVals.length === xVals.length) {
+                            const newY = [cloned[lastIdx][0]];
+                            for (let i = 0; i < yVals.length; i++) {
+                                newY.push(yVals[i]);
+                                if (i < sVals.length) {
+                                    newY.push((sVals[i].includes('-') || sVals[i].includes('−')) ? '↘' : '↗');
+                                }
+                            }
+                            cloned[lastIdx] = newY;
+                        }
+                    }
+                } else if (hasZerosOrBars && xVals.length >= 3 && signsOnly.length === xVals.length - 1) {
+                    // Trường hợp B: Có đủ mốc x và có 0/|| nhưng bị lệch cột (ví dụ dấu + đặt chung cột với -∞ hoặc nghiệm)
+                    const boundaryMarkers = sVals.filter(v => v === '0' || v === '||' || v === '║');
+                    if (boundaryMarkers.length === xVals.length - 2) {
+                        const newX = [cloned[xRowIdx][0]];
+                        const newS = [cloned[signRowIdx][0]];
+                        for (let i = 0; i < xVals.length; i++) {
+                            newX.push(xVals[i]);
+                            if (i === 0 || i === xVals.length - 1) {
+                                newS.push('');
+                            } else {
+                                newS.push(boundaryMarkers[i - 1]);
+                            }
+                            if (i < signsOnly.length) {
+                                newX.push('');
+                                newS.push(signsOnly[i]);
+                            }
+                        }
+                        cloned[xRowIdx] = newX;
+                        cloned[signRowIdx] = newS;
+                    }
+                }
+            }
+
+            // 3. Chỉ bổ sung mũi tên ↗ / ↘ cho hàng cuối nếu đó thực sự là hàng hàm số y / f(x) của BẢNG BIẾN THIÊN (có ≥ 3 hàng)
+            const isTrueVariationTable = cloned.length >= 3 && lastRowType === 'variation';
+            if (isTrueVariationTable) {
+                const lastRow = cloned[lastIdx];
+                const hasArrow = lastRow.some(c => ['↗', '↘', 'up', 'down'].includes(c.toLowerCase()));
+                const signRow = signRowIdx !== -1 ? cloned[signRowIdx] : null;
+                if (!hasArrow && lastRow.length >= 3) {
+                    const rebuilt = [lastRow[0]];
+                    for (let c = 1; c < lastRow.length; c++) {
+                        const val = lastRow[c];
+                        rebuilt.push(val);
+                        if (c < lastRow.length - 1) {
+                            const nextVal = lastRow[c + 1];
+                            if (val === '||' || val === '║' || nextVal === '||' || nextVal === '║' || val === '' || nextVal === '') continue;
+                            let arrow = '↗';
+                            if (signRow && signRow[c]) {
+                                const sgn = signRow[c];
+                                if (sgn.includes('-') || sgn.includes('−')) arrow = '↘';
+                                else if (sgn.includes('+')) arrow = '↗';
+                            } else {
+                                const numA = val.includes('-∞') || val.includes('-\\infty') ? -1e9 : (val.includes('+∞') || val.includes('+\\infty') ? 1e9 : parseFloat(val));
+                                const numB = nextVal.includes('-∞') || nextVal.includes('-\\infty') ? -1e9 : (nextVal.includes('+∞') || nextVal.includes('+\\infty') ? 1e9 : parseFloat(nextVal));
+                                if (!isNaN(numA) && !isNaN(numB) && numA > numB) arrow = '↘';
+                            }
+                            rebuilt.push(arrow);
+                        }
+                    }
+                    cloned[lastIdx] = rebuilt;
+                }
+            }
+
+            const finalCols = Math.max(...cloned.map(r => r.length));
+            cloned.forEach(r => { while (r.length < finalCols) r.push(''); });
             return cloned;
         }
 
@@ -1695,10 +1848,14 @@
             }
             const enhancedRows = ensureVariationArrowsInTable(rows);
             const textCls = enlarged ? 'text-xl' : 'text-base sm:text-lg';
-            return `<div class="overflow-x-auto w-full rounded-xl border-2 border-slate-400 bg-white shadow-sm"><table class="math-bbt-table min-w-full border-collapse bg-white text-center ${textCls}">${enhancedRows.map((r,i)=>`<tr>${r.map(c=>{
-                const parsed = normalizeBbtCell(c);
-                return `<${i===0?'th':'td'} class="border-2 border-slate-400 px-3 py-2 ${i===0?'bg-indigo-50 font-extrabold text-indigo-950':''} ${parsed.type==='double'?'bbt-double-bar':''}">${parsed.html}</${i===0?'th':'td'}>`;
-            }).join('')}</tr>`).join('')}</table></div>`;
+            return `<div class="overflow-x-auto w-full rounded-xl border-2 border-slate-400 bg-white shadow-sm"><table class="math-bbt-table min-w-full border-collapse bg-white text-center ${textCls}">${enhancedRows.map((r, i) => {
+                const rType = classifyMathTableRow(r, i, enhancedRows.length);
+                return `<tr>${r.map((c, cIdx) => {
+                    const parsed = normalizeBbtCell(c, cIdx === 0 ? 'header' : rType);
+                    const isFirstCol = cIdx === 0;
+                    return `<${i === 0 ? 'th' : 'td'} class="border-2 border-slate-400 px-3 py-2 ${i === 0 || isFirstCol ? 'bg-indigo-50 font-extrabold text-indigo-950' : ''} ${parsed.type === 'double' ? 'bbt-double-bar' : ''}">${parsed.html}</${i === 0 ? 'th' : 'td'}>`;
+                }).join('')}</tr>`;
+            }).join('')}</table></div>`;
         }
 
         function renderLiveClassroom() {
@@ -1766,6 +1923,27 @@
                 layoutGrid.classList.remove('lg:grid-cols-2');
                 toggleVisualBtn.classList.add('hidden');
                 toggleVisualBtn.classList.remove('flex');
+            }
+
+            // Hiển thị ảnh minh họa bổ sung (nếu giáo viên chèn thêm ảnh đi kèm bảng/đồ thị/SVG)
+            const existingExtraImg = document.getElementById('live-extra-image-wrap');
+            if (existingExtraImg) existingExtraImg.remove();
+            const extraSafeUrl = q.extraImageUrl ? safeHttpsUrl(q.extraImageUrl) : '';
+            if (extraSafeUrl) {
+                visualContainer.classList.remove('hidden');
+                layoutGrid.classList.add('lg:grid-cols-2');
+                toggleVisualBtn.classList.remove('hidden');
+                toggleVisualBtn.classList.add('flex');
+                if (q.visualType === 'none') {
+                    graphCanvas.classList.add('hidden');
+                    svgContainer.classList.add('hidden');
+                    visualCaption.textContent = q.extraImageCaption || q.visualCaption || 'Hình minh họa bổ sung';
+                }
+                const extraDiv = document.createElement('div');
+                extraDiv.id = 'live-extra-image-wrap';
+                extraDiv.className = 'mt-3 pt-3 border-t border-slate-200 w-full flex flex-col items-center';
+                extraDiv.innerHTML = `<img src="${escapeAttribute(extraSafeUrl)}" alt="${escapeAttribute(q.extraImageCaption || 'Hình minh họa bổ sung')}" class="max-h-60 w-auto object-contain rounded-xl bg-white border border-slate-300 shadow-sm">${q.extraImageCaption && q.visualType !== 'none' ? `<span class="text-xs text-slate-600 font-bold mt-1.5">${escapeHTML(q.extraImageCaption)}</span>` : ''}`;
+                visualContainer.insertBefore(extraDiv, visualCaption);
             }
 
             ['A', 'B', 'C', 'D'].forEach(opt => {
@@ -2259,6 +2437,7 @@
                             ${q.visualType === 'table' && Array.isArray(q.tableData) && q.tableData.length ? `<div class="mb-3 overflow-x-auto">${renderMathTable(q.tableData, false)}</div>` : ''}
                             ${q.visualType === 'svg' && q.svgCode ? `<div class="mb-3 flex justify-center bg-slate-50 rounded-xl p-2 border border-slate-200">${sanitizeSVGMarkup(q.svgCode)}</div>` : ''}
                             ${q.visualType === 'image' && safeHttpsUrl(q.imageUrl) ? `<div class="mb-3 flex justify-center bg-slate-50 rounded-xl p-2 border border-slate-200"><img src="${escapeAttribute(safeHttpsUrl(q.imageUrl))}" class="max-h-44 w-auto object-contain rounded-lg"></div>` : ''}
+                            ${q.extraImageUrl && safeHttpsUrl(q.extraImageUrl) ? `<div class="mb-3 flex flex-col items-center bg-amber-50/50 rounded-xl p-2 border border-amber-200"><img src="${escapeAttribute(safeHttpsUrl(q.extraImageUrl))}" class="max-h-44 w-auto object-contain rounded-lg">${q.extraImageCaption ? `<span class="text-[11px] text-amber-900 font-semibold mt-1">${escapeHTML(q.extraImageCaption)}</span>` : ''}</div>` : ''}
                             ${q.visualType === 'graph' && q.graphExpr ? `<div class="mb-3 text-xs font-mono bg-blue-50 text-blue-900 px-3 py-1.5 rounded-lg border border-blue-200"><i class="fa-solid fa-chart-line mr-1"></i>Đồ thị: y = ${escapeHTML(q.graphExpr)}</div>` : ''}
 
                             <div class="grid grid-cols-2 gap-2 text-xs sm:text-sm">
@@ -2363,10 +2542,110 @@
         }
 
         function openQuestionImageQuickInsert(qId) {
-            openQuestionModal(qId);
-            document.getElementById('q-visual-type').value = 'image';
-            toggleVisualEditorFields();
-            previewQuestionImage();
+            const q = questions.find(item => item.id === qId);
+            if (!q) return;
+            const modal = document.getElementById('quick-image-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('quick-img-qid').value = q.id;
+            const hasOtherVisual = ['graph', 'svg', 'table'].includes(q.visualType);
+            document.getElementById('quick-img-mode').value = (q.extraImageUrl || hasOtherVisual) ? 'append' : 'replace';
+            document.getElementById('quick-img-url-input').value = q.extraImageUrl || (q.visualType === 'image' ? (q.imageUrl || '') : '');
+            document.getElementById('quick-img-caption-input').value = q.extraImageCaption || q.visualCaption || '';
+            updateQuickImagePreview();
+        }
+
+        function openQuickImageModalForCurrentLive() {
+            const q = questions[currentLiveIndex];
+            if (!q) {
+                showToast('Chưa có câu hỏi nào để chèn ảnh!', 'error');
+                return;
+            }
+            openQuestionImageQuickInsert(q.id);
+        }
+
+        function closeQuickImageModal() {
+            const modal = document.getElementById('quick-image-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleQuickImageFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                document.getElementById('quick-img-url-input').value = reader.result;
+                updateQuickImagePreview();
+                showToast('Đã nạp hình ảnh minh họa!', 'success');
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function updateQuickImagePreview() {
+            const val = (document.getElementById('quick-img-url-input')?.value || '').trim();
+            const box = document.getElementById('quick-img-preview-box');
+            const img = document.getElementById('quick-img-preview-el');
+            const safe = safeHttpsUrl(val);
+            if (safe) {
+                img.src = safe;
+                box.classList.remove('hidden');
+            } else {
+                img.src = '';
+                box.classList.add('hidden');
+            }
+        }
+
+        function clearQuickImageModalInput() {
+            const qId = document.getElementById('quick-img-qid').value;
+            const q = questions.find(item => item.id === qId);
+            if (q) {
+                if (q.visualType === 'image') {
+                    q.visualType = 'none';
+                    q.imageUrl = '';
+                }
+                q.extraImageUrl = '';
+                q.extraImageCaption = '';
+                saveAppState();
+                renderQuestionBank();
+                renderLiveClassroom();
+            }
+            document.getElementById('quick-img-url-input').value = '';
+            updateQuickImagePreview();
+            closeQuickImageModal();
+            showToast('Đã gỡ hình ảnh khỏi câu hỏi.', 'info');
+        }
+
+        function saveQuickImageModal() {
+            const qId = document.getElementById('quick-img-qid').value;
+            const q = questions.find(item => item.id === qId);
+            if (!q) return;
+            const rawUrl = document.getElementById('quick-img-url-input').value.trim();
+            const safeUrl = safeHttpsUrl(rawUrl);
+            if (!safeUrl) {
+                showToast('Vui lòng chọn file ảnh, dán ảnh (Ctrl+V) hoặc nhập link HTTPS hợp lệ!', 'error');
+                return;
+            }
+            const mode = document.getElementById('quick-img-mode').value;
+            const caption = document.getElementById('quick-img-caption-input').value.trim();
+
+            if (mode === 'replace' || q.visualType === 'none' || q.visualType === 'image') {
+                q.visualType = 'image';
+                q.imageUrl = safeUrl;
+                q.visualCaption = caption;
+                q.extraImageUrl = '';
+                q.extraImageCaption = '';
+            } else {
+                q.extraImageUrl = safeUrl;
+                q.extraImageCaption = caption;
+            }
+
+            saveAppState();
+            renderQuestionBank();
+            renderLiveClassroom();
+            closeQuickImageModal();
+            showToast(mode === 'replace' ? 'Đã thay thế hình minh họa thành công!' : 'Đã bổ sung hình ảnh minh họa cho câu hỏi!', 'success');
         }
 
         function handleQuestionImageUpload(event) {
@@ -2403,6 +2682,25 @@
         }
 
         document.addEventListener('paste', (e) => {
+            const quickModal = document.getElementById('quick-image-modal');
+            if (quickModal && !quickModal.classList.contains('hidden')) {
+                const items = e.clipboardData?.items || [];
+                for (const item of items) {
+                    if (item.type && item.type.startsWith('image/')) {
+                        const blob = item.getAsFile();
+                        if (!blob) continue;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                            document.getElementById('quick-img-url-input').value = reader.result;
+                            updateQuickImagePreview();
+                            showToast('Đã dán ảnh chụp màn hình (Ctrl+V)!', 'success');
+                        };
+                        reader.readAsDataURL(blob);
+                        break;
+                    }
+                }
+                return;
+            }
             const modal = document.getElementById('question-modal');
             if (!modal || modal.classList.contains('hidden')) return;
             const items = e.clipboardData?.items || [];
@@ -2686,6 +2984,8 @@
                 svgCode: document.getElementById('q-svg-code').value.trim(),
                 tableData,
                 imageUrl,
+                extraImageUrl: editId ? (questions.find(item => item.id === editId)?.extraImageUrl || '') : '',
+                extraImageCaption: editId ? (questions.find(item => item.id === editId)?.extraImageCaption || '') : '',
                 visualCaption: document.getElementById('q-visual-caption').value.trim()
             };
 
@@ -3715,8 +4015,10 @@ NHIỆM VỤ BẮT BUỘC:
 2. Tất cả công thức Toán học (phân số, căn thức, lũy thừa, tích phân, giới hạn, logarit, lượng giác, vectơ, tập hợp, vô cực...) phải đặt chuẩn LaTeX trong cặp dấu $...$ (ví dụ: $\\frac{2x+1}{x-1}$, $\\sqrt{x^2+1}$, $-\\infty$, $+\\infty$, $\\lim_{x \\to +\\infty}$). LƯU Ý QUAN TRỌNG: Trong chuỗi JSON, ký hiệu vô cực PHẢI viết là \\infty (ví dụ "$-\\infty$", "$+\\infty$"), tuyệt đối không viết "infty" thiếu dấu gạch chéo ngược.
 3. Xử lý hình minh họa, đồ thị, bảng biến thiên, bảng thống kê (chọn visualType phù hợp nhất cho từng câu):
    - Nếu câu hỏi có thẻ [HINH_ANH: IMG_TAG_X] đi kèm (hình đồ thị, hình học không gian, hình vẽ từ đề): đặt "visualType": "image", "imageUrl": "IMG_TAG_X", và ghi chú thích rõ vào "visualCaption".
-   - Nếu câu hỏi mô tả hàm số tường minh có đồ thị dễ vẽ (ví dụ $y = x^3 - 3x + 1$, $y = \\frac{2x-1}{x+1}$) mà chưa có ảnh đính kèm: có thể đặt "visualType": "graph" và "graphExpr" theo cú pháp JavaScript (ví dụ "x**3 - 3*x + 1").
-   - Nếu câu hỏi có Bảng biến thiên, Bảng xét dấu, Bảng giá trị hoặc Bảng thống kê số liệu ([BANG_SO_LIEU_JSON: ...]): đặt "visualType": "table" và điền mảng 2 chiều chuẩn vào "tableData". ĐỐI VỚI BẢNG BIẾN THIÊN: hàng chiều biến thiên của y / f(x) BẮT BUỘC phải có các ô mũi tên "↗" (đồng biến, đi lên) và "↘" (nghịch biến, đi xuống) xen kẽ giữa các giá trị cực trị/vô cực, ví dụ: [["x", "$-\\infty$", "", "$-1$", "", "$1$", "", "$+\\infty$"], ["y'", "", "+", "0", "-", "0", "+", ""], ["y", "$-\\infty$", "↗", "$3$", "↘", "$-1$", "↗", "$+\\infty$"]]. Dùng ký hiệu "||" cho điểm không xác định hai gạch dọc.
+   - Nếu câu hỏi mô tả hàm số tường minh có đồ thị dễ vẽ (ví dụ $y = x^3 - 3x + 1$, $y = \frac{2x-1}{x+1}$) mà chưa có ảnh đính kèm: có thể đặt "visualType": "graph" và "graphExpr" theo cú pháp JavaScript (ví dụ "x**3 - 3*x + 1").
+   - Nếu câu hỏi có Bảng biến thiên, Bảng xét dấu đạo hàm, Bảng giá trị hoặc Bảng thống kê số liệu ([BANG_SO_LIEU_JSON: ...]): đặt "visualType": "table" và điền mảng 2 chiều chuẩn vào "tableData" sao cho số cột các hàng bằng nhau và thẳng cột theo từng mốc giá trị và khoảng giữa:
+     + ĐỐI VỚI BẢNG XÉT DẤU ĐẠO HÀM (chỉ có 2 hàng x và f'(x) hoặc y'): TUYỆT ĐỐI KHÔNG dùng mũi tên ↗/↘, chỉ dùng dấu "+", "-" và các giá trị "0", "||" đặt đúng cột tương ứng với nghiệm/điểm không xác định ở hàng x, còn dấu "+", "-" đặt ở cột khoảng trống giữa các mốc x, ví dụ: [["x", "$-\infty$", "", "$-1$", "", "$2$", "", "$+\infty$"], ["f'(x)", "", "+", "0", "-", "0", "+", ""]].
+     + ĐỐI VỚI BẢNG BIẾN THIÊN (có 3 hàng x, y', y): hàng y' chỉ chứa dấu "+", "-", "0", "||"; chỉ hàng cuối y / f(x) mới có các ô mũi tên "↗" (đồng biến) và "↘" (nghịch biến) nằm ở cột khoảng giữa, xen kẽ với các giá trị cực trị/vô cực nằm thẳng cột với mốc x, ví dụ: [["x", "$-\infty$", "", "$-1$", "", "$1$", "", "$+\infty$"], ["y'", "", "+", "0", "-", "0", "+", ""], ["y", "$-\infty$", "↗", "$3$", "↘", "$-1$", "↗", "$+\infty$"]]. Dùng ký hiệu "||" cho điểm không xác định hai gạch dọc.
    - Nếu câu hỏi hình học phẳng/không gian (hình chóp, lăng trụ, hình nón, hình trụ, mặt cầu, tam giác, đường tròn, hệ trục Oxy/Oxyz...) cần hình minh họa mà không có ảnh gốc: BẮT BUỘC tự tạo mã SVG hoàn chỉnh có thuộc tính viewBox="0 0 280 200" width="280" height="200", nền trắng, nét đậm (#0f172a, stroke-width="2.2"), nét khuất dùng stroke-dasharray="5,5", ghi rõ nhãn các đỉnh (<text>), đặt vào "svgCode" và đặt "visualType": "svg".
 4. Nếu đề có đáp án gạch chân/bôi đỏ/đáp án cuối bài thì điền đúng vào "correct" ("A"|"B"|"C"|"D"), nếu chưa đánh dấu sẵn thì tự giải chính xác để chọn "correct" và viết lời giải ngắn gọn súc tích vào "explanation".
 
